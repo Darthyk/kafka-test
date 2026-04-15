@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: cashback-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: rtyhnbvfg
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    baseline-version: "0"
+    validate-on-migrate: false
+    out-of-order: false
+  jpa:
+    show-sql: true
+    properties:
+      format_sql: false
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        generate_statistics: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: cashback-consumer-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: org.darthyk.dto.PaymentEvent
+        max.poll.records: 10
+        session.timeout.ms: 30000
+        heartbeat.interval.ms: 10000
+        spring.json.use.type.headers: true
+    listener:
+      ack-mode: manual
+      concurrency: 3
+      type: single
+server:
+  port: 8091
